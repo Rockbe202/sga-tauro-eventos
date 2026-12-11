@@ -1,0 +1,9 @@
+# Ignorar todos los directorios de caché
+**/__pycache__/
+
+
+.env
+
+*.db
+*.EAP
+public/

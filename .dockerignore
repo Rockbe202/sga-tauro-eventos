@@ -1,0 +1,11 @@
+**/__pycache__/
+.git
+.env
+*.db
+*.docx
+*.EAP
+tools/
+scripts/
+prueba*.py
+consultasDePrueba.py
+storage/

@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sga_tauro_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-sga_tauro}
+      POSTGRES_USER: ${DB_USER:-sga_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-sga_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Se ejecuta solo la primera vez (volumen vacío): crea tablas y carga datos
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-sga_user} -d ${DB_NAME:-sga_tauro}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: sga_tauro_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-sga_tauro}
+      DB_USER: ${DB_USER:-sga_user}
+      DB_PASSWORD: ${DB_PASSWORD:-sga_pass}
+      APP_ADMIN_USER: ${APP_ADMIN_USER:-usuario}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-usuario123}
+    ports:
+      - "8550:8550"
+
+volumes:
+  pgdata:
